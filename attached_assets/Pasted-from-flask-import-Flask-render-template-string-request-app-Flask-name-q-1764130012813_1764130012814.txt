@@ -1,0 +1,124 @@
+from flask import Flask, render_template_string, request
+
+app = Flask(__name__)
+
+# 질문별 선택지 개수
+questions_choices = {
+    "q1": 5, "q2": 8, "q3": 5, "q4": 5, "q5": 5, "q6": 5,
+    "q7": 5, "q7_1": 6, "q7_2": 7, "q8": 2, "q8_1": 6,
+    "q9": 6, "q9_1": 5, "q9_2": 5, "q10": 5, "q11": 3,
+    "q12": 2, "q13": 6, "q14": 2, "q15": 5, "q16": 5, "q17": 6
+}
+
+# 응답 집계 초기화
+results = {q: [0]*num for q, num in questions_choices.items()}
+
+# HTML 폼 템플릿에 조건문 포함
+HTML_FORM = """
+<!doctype html>
+<title>설문조사</title>
+<h2>설문 조사</h2>
+<form method=post>
+  {% for qnum, choices in questions_choices.items() if qnum not in ['q7_1','q7_2','q8_1','q9_1','q9_2'] %}
+    <label>{{ qnum }}번 질문:</label><br>
+    {% for i in range(choices) %}
+      <input type="radio" name="{{ qnum }}" value="{{ i+1 }}" required> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  {% endfor %}
+
+  <div id="conditional_q7_1" style="display:none;">
+    <label>7-1번 질문:</label><br>
+    {% for i in range(questions_choices['q7_1']) %}
+      <input type="radio" name="q7_1" value="{{ i+1 }}"> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  </div>
+
+  <div id="conditional_q7_2" style="display:none;">
+    <label>7-2번 질문:</label><br>
+    {% for i in range(questions_choices['q7_2']) %}
+      <input type="radio" name="q7_2" value="{{ i+1 }}"> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  </div>
+
+  <div id="conditional_q8_1" style="display:none;">
+    <label>8-1번 질문:</label><br>
+    {% for i in range(questions_choices['q8_1']) %}
+      <input type="radio" name="q8_1" value="{{ i+1 }}"> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  </div>
+
+  <div id="conditional_q9_1" style="display:none;">
+    <label>9-1번 질문:</label><br>
+    {% for i in range(questions_choices['q9_1']) %}
+      <input type="radio" name="q9_1" value="{{ i+1 }}"> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  </div>
+
+  <div id="conditional_q9_2" style="display:none;">
+    <label>9-2번 질문:</label><br>
+    {% for i in range(questions_choices['q9_2']) %}
+      <input type="radio" name="q9_2" value="{{ i+1 }}"> 선택지 {{ i+1 }}<br>
+    {% endfor %}
+    <br>
+  </div>
+
+  <input type=submit value=제출>
+</form>
+
+<script>
+function toggleConditional() {
+  let q7 = document.querySelector('input[name="q7"]:checked');
+  let q8 = document.querySelector('input[name="q8"]:checked');
+  let q9 = document.querySelector('input[name="q9"]:checked');
+
+  document.getElementById('conditional_q7_1').style.display =
+    (q7 && (q7.value == '1' || q7.value == '2')) ? 'block' : 'none';
+
+  document.getElementById('conditional_q7_2').style.display =
+    (q7 && (q7.value == '4' || q7.value == '5')) ? 'block' : 'none';
+
+  document.getElementById('conditional_q8_1').style.display =
+    (q8 && q8.value == '2') ? 'block' : 'none';
+
+  document.getElementById('conditional_q9_1').style.display =
+    (q9 && (q9.value == '1' || q9.value == '2')) ? 'block' : 'none';
+
+  document.getElementById('conditional_q9_2').style.display =
+    (q9 && (q9.value == '4' || q9.value == '5')) ? 'block' : 'none';
+}
+
+document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', toggleConditional));
+window.onload = toggleConditional;
+</script>
+"""
+
+@app.route('/', methods=['GET', 'POST'])
+def survey():
+    if request.method == 'POST':
+        # 각 질문 응답 집계
+        for q in questions_choices.keys():
+            ans = request.form.get(q)
+            if ans:
+                try:
+                    idx = int(ans) - 1
+                    if 0 <= idx < questions_choices[q]:
+                        results[q][idx] += 1
+                except:
+                    pass
+        return show_results()
+    return render_template_string(HTML_FORM, questions_choices=questions_choices)
+
+def show_results():
+    res_html = "<h2>설문 결과</h2><ul>"
+    for q, counts in results.items():
+        res_html += f"<li>{q} 선택지별 응답 수: {counts}</li>"
+    res_html += "</ul><a href='/'>다른 응답 제출하기</a>"
+    return res_html
+
+if __name__ == '__main__':
+    app.run(debug=True)
