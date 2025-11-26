@@ -88,6 +88,21 @@
         .choice-text {
             flex: 1;
         }
+        .skip-btn {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+        }
+        .skip-btn:hover {
+            background-color: #ffe69c;
+            border-color: #e0a800;
+        }
+        .skip-btn.selected {
+            background-color: #ffeaa7;
+            border-color: #e0a800;
+        }
+        .skip-number {
+            background-color: #6c757d;
+        }
         .nav-buttons {
             display: flex;
             justify-content: space-between;
@@ -150,6 +165,10 @@
                 <span class="choice-text">선택지 {{ i }}</span>
             </div>
             {% endfor %}
+            <div class="choice-btn skip-btn {% if current_answer == 0 %}selected{% endif %}" data-value="0" onclick="selectChoice(0)">
+                <span class="choice-number skip-number">0</span>
+                <span class="choice-text">건너뛰기</span>
+            </div>
         </div>
         
         <div class="nav-buttons">
@@ -165,7 +184,7 @@
         </div>
         
         <div class="keyboard-hint">
-            <kbd>1</kbd>~<kbd>{{ num_choices }}</kbd> 키로 선택 후 <kbd>Enter</kbd> 키를 누르세요
+            <kbd>1</kbd>~<kbd>{{ num_choices }}</kbd> 키로 선택, <kbd>0</kbd> 건너뛰기, <kbd>Enter</kbd> 제출
         </div>
     </div>
     
@@ -188,7 +207,7 @@
         }
         
         function submitAnswer() {
-            if (selectedValue) {
+            if (selectedValue !== null) {
                 document.getElementById('answer-input').value = selectedValue;
                 document.getElementById('answer-form').submit();
             }
@@ -197,7 +216,13 @@
         document.addEventListener('keydown', function(e) {
             const numChoices = {{ num_choices }};
             
-            if (e.key >= '1' && e.key <= String(numChoices)) {
+            if (e.key === '0') {
+                selectedValue = 0;
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                document.querySelector('.choice-btn[data-value="0"]').classList.add('selected');
+            } else if (e.key >= '1' && e.key <= String(numChoices)) {
                 const value = parseInt(e.key);
                 selectedValue = value;
                 
@@ -207,7 +232,7 @@
                 document.querySelector(`.choice-btn[data-value="${value}"]`).classList.add('selected');
             }
             
-            if (e.key === 'Enter' && selectedValue) {
+            if (e.key === 'Enter' && selectedValue !== null) {
                 e.preventDefault();
                 submitAnswer();
             }

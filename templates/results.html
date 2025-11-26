@@ -91,16 +91,6 @@
             font-weight: 600;
             color: #1b5e20;
         }
-        .total-row {
-            background-color: #fff3cd !important;
-            font-weight: bold;
-        }
-        .total-row td {
-            border-top: 2px solid #217346;
-        }
-        .total-row .question-cell {
-            background-color: #ffeaa7;
-        }
         .restart-btn {
             display: block;
             width: 100%;
@@ -187,20 +177,6 @@
                         {% endfor %}
                     </tr>
                     {% endfor %}
-                    <tr class="total-row">
-                        <td class="question-cell">합계</td>
-                        {% for i in range(max_choices) %}
-                        <td class="count-cell">
-                            {% set total = namespace(value=0) %}
-                            {% for q, counts in results.items() %}
-                                {% if i < counts|length %}
-                                    {% set total.value = total.value + counts[i] %}
-                                {% endif %}
-                            {% endfor %}
-                            {{ total.value }}
-                        </td>
-                        {% endfor %}
-                    </tr>
                 </tbody>
             </table>
         </div>

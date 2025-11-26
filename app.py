@@ -123,10 +123,10 @@ def question():
             return redirect(url_for('question'))
         
         answer = request.form.get('answer')
-        if answer:
+        if answer is not None and answer != '':
             try:
                 ans_val = int(answer)
-                if 1 <= ans_val <= questions_choices[current_q]:
+                if ans_val == 0 or (1 <= ans_val <= questions_choices[current_q]):
                     answers[current_q] = ans_val
                     session['answers'] = answers
                     
@@ -172,7 +172,7 @@ def submit():
     answers = session.get('answers', {})
     
     for q, ans in answers.items():
-        if q in questions_choices:
+        if q in questions_choices and ans != 0:
             idx = ans - 1
             if 0 <= idx < questions_choices[q]:
                 results[q][idx] += 1
